@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Speak In, Read Out</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+:root{--ink:#100e0b;--ink2:#1b1813;--line:#3a3328;--marble:#f8f5ee;--marble2:#cfc7b8;--marble3:#9d9483;--candle:#e9b864;--laurel:#9ab896;--clay:#cf9179;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--marble);font:19px/1.45 "EB Garamond",Georgia,serif}
+main{max-width:46rem;margin:0 auto;padding:2rem 16px 4rem}
+h1{font-weight:500;font-size:2.1rem;line-height:1.1;margin:.2rem 0 .6rem;text-wrap:balance}
+h2{font-weight:500;font-size:1.45rem;margin:2.6rem 0 .6rem;text-wrap:balance}
+h3{font-weight:500;font-size:1.15rem;margin:0}
+.rubric{font-variant:small-caps;letter-spacing:.08em;color:var(--clay);font-size:1rem}
+.lede{color:var(--marble2);font-size:1.15rem}
+p{margin:.5rem 0}
+small,.fine{color:var(--marble3);font-size:.85rem}
+a{color:var(--candle)}
+.chart{display:grid;gap:.45rem;margin:1rem 0}
+.bar{display:grid;grid-template-columns:9.5rem 1fr 3.5rem;align-items:center;gap:.6rem;font-size:1rem}
+.bar i{display:block;height:14px;border-radius:2px;background:var(--marble3)}
+.bar.in i{background:var(--candle)}.bar.out i{background:var(--laurel)}
+.bar b{font-weight:500;font-variant-numeric:tabular-nums;text-align:right}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);margin:1rem 0}
+.split div{background:var(--ink2);padding:.8rem}
+.split h3{color:var(--candle);margin-bottom:.3rem}
+.split ul{margin:0;padding-left:1.1rem}
+.steps{display:grid;gap:1rem;margin-top:1rem}
+.step{border-left:3px solid var(--line);padding:.2rem 0 .2rem 1rem}
+.step.now{border-color:var(--candle)}
+.meta{display:flex;flex-wrap:wrap;gap:.3rem 1rem;color:var(--marble3);font-size:.9rem;margin:.2rem 0}
+.ask{border:1px solid var(--line);padding:.9rem;margin:.8rem 0;background:var(--ink2)}
+.ask ol{margin:.4rem 0 0;padding-left:1.2rem}
+.def{color:var(--candle)}
+table{border-collapse:collapse;width:100%;font-size:1rem}
+td,th{border-bottom:1px solid var(--line);padding:.45rem .3rem;text-align:left;vertical-align:top}
+th{font-weight:500;color:var(--marble3)}
+.wrap{overflow-x:auto}
+@media (max-width:560px){.split{grid-template-columns:1fr}.bar{grid-template-columns:7rem 1fr 3rem}}
+</style>
+</head>
+<body><main>
+<div class="rubric">Mastermind Council · plan · 14 Dec 2026</div>
+<h1>Speak in, read out</h1>
+<p class="lede">The study points one way: he talks, the council writes, and the voice says only what he has to hold. Build that split first, then barge-in, then stereo seats. Pipecat, Adventists' speech-to-speech model and WebSpatial each wait for a named trigger.</p>
+
+<h2>The asymmetry, in words per minute</h2>
+<div class="chart" role="img" aria-label="Speaking 153, phone typing 36, reading 238, listening about 160 words per minute">
+  <div class="bar in"><span>He speaks</span><i style="width:64%"></i><b>153</b></div>
+  <div class="bar in"><span>He types (phone)</span><i style="width:15%"></i><b>36</b></div>
+  <div class="bar out"><span>He reads</span><i style="width:100%"></i><b>238</b></div>
+  <div class="bar out"><span>He listens (TTS)</span><i style="width:67%"></i><b>~160</b></div>
+</div>
+<p class="fine">Gold: his input. Green: council output. Sources: Ruan et al. 2017 (speech vs iPhone keyboard, lab), Palin et al. 2019 (36 wpm across 37k phone typists), Brysbaert 2019 (reading), typical TTS rate. Reading also lets him skim, go back and compare; listening does none of that. Comprehension is level overall, but self-paced reading wins on inference (Clinton-Lisell 2022, 46 studies) — the kind of thinking a decision is.</p>
+
+<div class="split">
+  <div><h3>Goes to his ear</h3><ul>
+    <li>The floor question, always, spoken last</li>
+    <li>One claim line per adviser who speaks</li>
+    <li>The decision, one sentence, after the card is up</li>
+  </ul></div>
+  <div><h3>Stays on screen</h3><ul>
+    <li>Reasoning, evidence, the opening round</li>
+    <li>Lists, options, numbers, dates</li>
+    <li>The full decision card, copyable</li>
+    <li>A transcript of what he said, before it is sent</li>
+  </ul></div>
+</div>
+<p class="fine">Closed choices stay taps (speech recognition leaves more uncorrected errors). Free answers stay voice. Allen Pike, <a href="https://allenpike.com/2026/voice-in-visuals-out">"Voice in, visuals out"</a> (May 2026), and the voice-tutor RCT (Yang et al., Sep 2026: voice doubled interaction, mastery equal, cost 2.8×) point the same way: voice buys engagement, structure buys quality.</p>
+
+<h2>The plan</h2>
+<div class="steps">
+  <div class="step now">
+    <h3>1 · The split (spoken line + floor question)</h3>
+    <div class="meta"><span>2–3 days</span><span>$0</span><span>gateway prompt + Talk.tsx</span></div>
+    <p>Each contribution gets a one-sentence <em>spoken</em> line from the model, beside the full card text. Read aloud: the spoken lines, then the floor question last. At most two advisers aloud per round; the rest are on the cards. The decision is read as one sentence after its card appears. Your 22 Nov rule holds: the opening round stays silent.</p>
+    <p class="fine">Measure: seconds from floor question to his answer, share of answers by voice, before and after. Test: the gateway schema test plus a Talk test that only spoken lines and the floor reach TTS.</p>
+  </div>
+  <div class="step now">
+    <h3>2 · Barge-in</h3>
+    <div class="meta"><span>1 day</span><span>$0</span><span>browser VAD</span></div>
+    <p>When he starts talking, the adviser's voice stops and the mic is his. Send stays the way a turn ends.</p>
+  </div>
+  <div class="step">
+    <h3>3 · Stereo seats</h3>
+    <div class="meta"><span>1 day</span><span>$0</span><span>Web Audio panner in tts.ts</span></div>
+    <p>Each adviser's voice comes from their seat (left to right, facilitator centre) on headphones. Distinct timbre already helps tell voices apart (Knight et al. 2026); position adds to it. The seat order is the layout a headset would reuse. Needs a walk on your iPhone with headphones and the silent switch on.</p>
+  </div>
+  <div class="step">
+    <h3>4 · Smart Turn (your call)</h3>
+    <div class="meta"><span>2 days</span><span>$0</span><span>8 MB on-device model from the Pipecat team</span></div>
+    <p>Ends his turn by itself when he has finished speaking, not on a pause. This partly reverses your 20 Nov choice of a Send button over pause detection, so it is off unless you say so, and Send would stay as the override.</p>
+  </div>
+</div>
+
+<h2>Waiting, each with its trigger</h2>
+<div class="wrap"><table>
+<tr><th>What</th><th>Why not now</th><th>Start when</th></tr>
+<tr><td><b>Pipecat</b> (Daily's voice framework, v1.18)</td><td>A rewrite of Talk, STT/TTS and the gateway's turn order; its Claude connection skips the gateway's $30 cap. Most of a round's wait is Sonnet writing five speakers, which a faster pipe does not shorten.</td><td>We run a Qwen voice service on the mini (Pipecat as its shell) or adopt speech-to-speech.</td></tr>
+<tr><td><b>Adventists AI</b> — Sophon-Realtime v2 (Melbourne, Apache-2.0, released 8 Dec)</td><td>Full-duplex speech-to-speech, first audio 0.25 s on an H100 (their figure), ~1 s on a Mac. The 29B MLX build needs ~23 GB; the mini has 16 GB, so only the 4B line fits. One voice per session (five advisers = five sessions). Hosted API price unpublished; 3 free hours on sign-up.</td><td>Steps 1–2 are live, and you approve a sign-up for a one-day spike: the facilitator only, eyes-free mode, measured against Aura-2.</td></tr>
+<tr><td><b>WebSpatial</b> (ByteDance/PICO, v2.0)</td><td>Works today only as a packaged visionOS app through the App Store; nobody on the team has a headset confirmed. Risk of a 4.2 rejection for a web wrapper.</td><td>You or Eyal have a Vision Pro in hand. Spike: 4 days in the Simulator, advisers as panels in an arc.</td></tr>
+</table></div>
+
+<h2>For you</h2>
+<div class="ask">
+<ol>
+  <li>Build steps 1–3 in that order? <span class="def">Default: yes.</span></li>
+  <li>Smart Turn, ending his turn without Send? <span class="def">Default: no; barge-in only.</span></li>
+  <li>Sign up at Adventists for the free hours and a one-day spike after step 2? <span class="def">Default: wait.</span></li>
+  <li>"Adventists AI": I read it as adventists.ai (Sophon). <span class="def">Default: that.</span></li>
+</ol>
+</div>
+<p class="fine">Sources: Ruan et al., IMWUT 2017 (arXiv 1608.07323); Palin et al., MobileHCI 2019; Dhakal et al., CHI 2018; Brysbaert, JML 2019; Kuperman et al., JEP:HPP 2021; Clinton-Lisell, RER 2022; Yang, Van Alstyne & Dellarocas, arXiv 2609.23958; Knight et al., Cognitive Science 2026; Cohen, Giangola & Balogh, <i>Voice User Interface Design</i> 2004; <a href="https://docs.pipecat.ai">docs.pipecat.ai</a>; <a href="https://github.com/pipecat-ai/smart-turn">pipecat-ai/smart-turn</a>; <a href="https://adventists.ai">adventists.ai</a>, <a href="https://huggingface.co/adventists-ai/Sophon-Realtime-v2-29B">HF card</a>; <a href="https://github.com/webspatial/webspatial-sdk">webspatial-sdk</a>. Vendor latency figures are their own and unverified.</p>
+</main></body></html>
