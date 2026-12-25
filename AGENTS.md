@@ -42,6 +42,9 @@ v4.4 (stub): `/start` with `resume {started?, items[{who,text}]}` opens "We are 
 your discussion from …"; a bad shape → 400 `{error:"bad_resume"}`; `GET /__resume` returns the
 last one received.
 
+v4.5: `done` carries `turns_left` (anonymous 6 turns, signed in 20; the stub counts the same way).
+At 1 the conversation says one message is left; at 0 the floor and the chips go and Wrap up stays.
+
 v4 routes (stub, canned): `POST /v1/council/start` streams a facilitator opener ("Last
 time…" when `memory` has entries/commitments, an intake recap when `intake.goal` is set,
 else a welcome), two contributions and a `floor` question; `/turn` and `/control` stream

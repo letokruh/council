@@ -265,3 +265,34 @@ test('an unknown deep link while signed out asks to sign in first', async ({ pag
   await page.goto('/c/not-mine?outcome=done')
   await expect(page.getByTestId('sign-in-panel')).toContainText('record how it went')
 })
+
+// Nadia (journey review, 25 Dec 2026) typed her real question as message seven of six and it
+// went nowhere. She is told while one message is left, and the last answer leads to the wrap-up.
+test('the last message is announced before it is spent, and then only the wrap-up is offered', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Begin' }).click()
+  await page.getByRole('button', { name: 'Bring it to the group' }).click()
+  const idle = () => expect(page.getByTestId('streaming')).toHaveCount(0, { timeout: 20_000 })
+  const left = page.getByTestId('turns-left')
+  await idle()
+  for (let i = 0; i < 4; i++) {
+    await expect(left).toHaveCount(0)
+    await page.getByRole('button', { name: 'I disagree' }).click()
+    await expect(page.getByTestId('streaming')).toBeVisible()
+    await idle()
+  }
+  await expect(left).toContainText('one message left')
+  await left.scrollIntoViewIfNeeded()
+  await settle(page)
+  await page.screenshot({ path: 'e2e/shots/turns-left-one.png' })
+  await page.getByRole('button', { name: 'I disagree' }).click()
+  await expect(left).toContainText('That was your last message', { timeout: 20_000 })
+  await expect(page.getByRole('group', { name: 'Steer the group' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Talk', exact: true })).toHaveCount(0)
+  await left.scrollIntoViewIfNeeded()
+  await settle(page)
+  await page.screenshot({ path: 'e2e/shots/turns-left-none.png' })
+  expect(await noOverflow(page)).toBeLessThanOrEqual(1)
+  await page.getByRole('button', { name: 'Wrap up' }).click()
+  await expect(page.getByRole('button', { name: 'Open the journal' })).toBeVisible({ timeout: 20_000 })
+})

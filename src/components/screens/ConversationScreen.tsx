@@ -108,7 +108,7 @@ function ConversationView() {
   }, [items?.length])
 
   if (!conversation) return null
-  const { failure, ended, advisers, sessionId, roster, past = false } = conversation
+  const { failure, ended, advisers, sessionId, roster, turnsLeft, past = false } = conversation
   const spoken = [...new Set(conversation.items.flatMap((it) => (it.kind === 'contribution' ? [it.speaker] : [])))]
   const busy = streaming || !sessionId
   const run = (c: Control) => control(c)
@@ -120,7 +120,11 @@ function ConversationView() {
   )
   const committing =
     !replyOpen && !past && conversation.items.some((it, i) => i >= earlier && it.kind === 'proposal' && it.state === 'accepted')
-  const floorOn = !past && !ended && !committing
+  const spent = turnsLeft === 0 && !streaming
+  // From the last message on nothing more can be said: the floor goes, so no words are started
+  // that cannot be sent. With read aloud on it stays to read the last answer.
+  const closing = turnsLeft === 0 || (turnsLeft === 1 && streaming)
+  const floorOn = !past && !ended && !committing && (talk || !closing)
 
   const noted = Object.entries(notes).flatMap(([i, n]) => {
     const it = conversation.items[Number(i)]
@@ -174,7 +178,7 @@ function ConversationView() {
                 inert={before}
                 steer={!before && i === openAt ? { busy: !!busy, run } : undefined}
                 react={
-                  !before && !ended && it.kind === 'contribution' && !it.streaming && it.text.trim()
+                  !before && !ended && !closing && it.kind === 'contribution' && !it.streaming && it.text.trim()
                     ? { mark: notes[i]?.stance, onMark: (s) => mark(i, s), onReply: () => setReplyTo(i), replying: replyTo === i }
                     : undefined
                 }
@@ -226,8 +230,22 @@ function ConversationView() {
         </>
       ) : (
         <>
+          {(spent || (turnsLeft === 1 && !streaming && !committing)) && (
+            <div className="mt-6 border-l-2 border-clay-500 pl-4" role="status" data-testid="turns-left">
+              <p className="t-body">
+                {turnsLeft === 1
+                  ? 'You have one message left in this council. Ask what matters most.'
+                  : 'That was your last message. Wrap up to keep the decision.'}
+              </p>
+              {spent && (
+                <button type="button" className="slab mt-4" onClick={() => run({ kind: 'wrap_up' })}>
+                  Wrap up
+                </button>
+              )}
+            </div>
+          )}
           {committing ? (
-            <button
+            !spent && <button
               type="button"
               aria-label="Reply instead"
               onClick={() => setReplyOpen(true)}
@@ -237,8 +255,9 @@ function ConversationView() {
                 <path d="M4 5h16v11H9l-5 4z" strokeLinejoin="round" />
               </svg>
             </button>
-          ) : (
+          ) : !floorOn ? null : (
             <Talk
+              readOnly={closing}
               on={talk}
               onChange={onTalk}
               items={conversation.items}
@@ -256,7 +275,7 @@ function ConversationView() {
             />
           )}
 
-          <div role="group" aria-label="Steer the group" className="mt-6">
+          {!spent && <div role="group" aria-label="Steer the group" className="mt-6">
             <div className="flex flex-wrap gap-2 py-1">
               <button type="button" disabled={busy} className="chip" onClick={() => run({ kind: 'disagree' })}>
                 I disagree
@@ -303,7 +322,7 @@ function ConversationView() {
                 <LetExplore advisers={advisers} disabled={!!busy} onRun={run} />
               </div>
             )}
-          </div>
+          </div>}
         </>
       )}
 
@@ -639,7 +658,7 @@ function ProposalCard({ item: raw, index, steer, inert }: { item: Proposal; inde
         contra={verifiedLine(conversation?.items ?? [], { before: index, exclude: (q.objections ?? []).flatMap((o) => (o.speaker ? [o.speaker] : [])) })}
         busy={steer?.busy}
         onTest={
-          state === 'open' && steer
+          state === 'open' && steer && conversation?.turnsLeft !== 0
             ? () => {
                 keyAction('tested')
                 steer.run({ kind: 'test' })
@@ -665,7 +684,7 @@ function ProposalCard({ item: raw, index, steer, inert }: { item: Proposal; inde
             <button type="button" onClick={() => decline(index)} className="text-btn px-3">
               Not yet
             </button>
-            {steer && (
+            {steer && conversation?.turnsLeft !== 0 && (
               <button type="button" disabled={steer.busy} onClick={() => steer.run({ kind: 'wrap_up' })} className="text-btn px-3">
                 Wrap up
               </button>

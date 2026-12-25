@@ -41,18 +41,34 @@ function setup(start: Item[] = floors, opts: { streaming?: boolean } = {}) {
   const onNow = vi.fn()
   let items = start
   let streaming = opts.streaming ?? false
-  const view = () => <Talk on onChange={vi.fn()} items={past(items)} streaming={streaming} onSay={onSay} onNow={onNow} />
+  let readOnly = false
+  const view = () => <Talk on onChange={vi.fn()} items={past(items)} streaming={streaming} readOnly={readOnly} onSay={onSay} onNow={onNow} />
   const r = render(view())
   fireEvent.click(screen.getByRole('button', { name: 'Start' }))
-  const set = (next: { items?: Item[]; streaming?: boolean }) => {
+  const set = (next: { items?: Item[]; streaming?: boolean; readOnly?: boolean }) => {
     if (next.items) items = next.items
     if (next.streaming !== undefined) streaming = next.streaming
+    if (next.readOnly !== undefined) readOnly = next.readOnly
     r.rerender(view())
   }
   return { onSay, onNow, set }
 }
 
 describe('Voice bar', () => {
+  it('with no message left it reads the last answer to its end, opens no mic, and goes', () => {
+    const { set } = setup()
+    act(() => set({ streaming: true, readOnly: true }))
+    const opened = fake.openCapture.mock.calls.length
+    act(() => set({ items: [...floors, { kind: 'contribution', speaker: 'seneca', text: 'Raise it.' }], streaming: false }))
+    const calls = vi.mocked(tts.speak).mock.calls
+    expect(calls.at(-1)![0]).toBe('Raise it.')
+    expect(screen.getByTestId('cut-in')).toHaveTextContent('Stop')
+    expect(screen.queryByTestId('type-instead')).toBeNull()
+    act(() => (calls.at(-1)![2] as () => void)())
+    expect(screen.queryByTestId('voice-bar')).toBeNull()
+    expect(fake.openCapture.mock.calls.length).toBe(opened)
+  })
+
   it('says which question it is on, and lists them; picking one goes back to it', () => {
     const { onSay } = setup()
     expect(screen.getByTestId('voice-where')).toHaveTextContent('Question 2')

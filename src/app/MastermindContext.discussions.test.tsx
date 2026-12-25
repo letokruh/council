@@ -185,3 +185,16 @@ describe('discussions in this browser', () => {
     expect(JSON.stringify(result.current.conversation!.items)).not.toContain('CAPTURED IN A')
   })
 })
+
+it('keeps how many messages are left, as the gateway counts them on done', async () => {
+  scripts = [
+    async function* () {
+      yield { type: 'session', session_id: 's1' } as MastermindEvent
+      yield { type: 'floor', question: 'Which customer first?' } as MastermindEvent
+      yield { type: 'done', turns_left: 1 } as MastermindEvent
+    },
+  ]
+  const { result } = renderHook(() => useMastermind(), { wrapper })
+  act(() => result.current.begin())
+  await waitFor(() => expect(result.current.conversation?.turnsLeft).toBe(1))
+})

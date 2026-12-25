@@ -52,6 +52,7 @@ export function Talk({
   onReplyClear,
   notes,
   lengthOf = (w) => w.trim().length,
+  readOnly = false,
 }: {
   /** Read aloud. */
   on: boolean
@@ -77,6 +78,8 @@ export function Talk({
   /** How long his message would be with these words, marks and reply: over the gateway's
    *  limit, Send waits (it was cut silently at 2000 characters before). */
   lengthOf?: (words: string) => number
+  /** No message left: the last answer is read to its end, nothing is recorded or sent. */
+  readOnly?: boolean
 }) {
   const [hasMic] = useState(micAvailable)
   const [synthesisOk] = useState(() => synthesisAvailable() || !!import.meta.env.VITE_GATEWAY_URL)
@@ -114,8 +117,8 @@ export function Talk({
   const pending = useRef<Line[]>([])
   const skipping = useRef(false) // after Back or Next: the old answer's tail is not read
   const mounted = useRef(true)
-  const live = useRef({ active, streaming, onSay, onChange, onNow })
-  live.current = { active, streaming, onSay, onChange, onNow }
+  const live = useRef({ active, streaming, onSay, onChange, onNow, readOnly })
+  live.current = { active, streaming, onSay, onChange, onNow, readOnly }
   const setNow = (n: Now | null) => {
     setNowState(n)
     live.current.onNow?.(n)
@@ -163,7 +166,7 @@ export function Talk({
   /** Every piece is added to what is there: a correction he made is not overwritten. Not while
    *  the room speaks (the mic would write its voice down as his). */
   const record = () => {
-    if (!hasMic || queued.current) return
+    if (!hasMic || queued.current || live.current.readOnly) return
     setEditing(false)
     finishedAt.current = null
     capRef.current.start((piece) => setText(addWords(draftRef.current, piece)))
@@ -268,6 +271,7 @@ export function Talk({
   }
 
   const send = (text: string, wasHeld = false, plain = false) => {
+    if (live.current.readOnly) return
     if (live.current.streaming) {
       heldPlain.current = (held.current ? heldPlain.current : true) && plain
       held.current = `${held.current} ${text}`.trim()
@@ -473,7 +477,7 @@ export function Talk({
         ? [{ label: 'Finish', onClick: finishTurn, testid: 'voice-finish', key: true }, null]
         : talker || (streaming && !hasDraft && !editing)
           ? [
-              { label: 'Cut in', onClick: cutIn, testid: 'cut-in', key: true, mic: true, second: true },
+              { label: readOnly ? 'Stop' : 'Cut in', onClick: cutIn, testid: 'cut-in', key: true, mic: !readOnly, second: true },
               active && talker ? { label: 'Pause', onClick: () => hold(null), testid: 'voice-pause', second: true } : null,
             ]
           : cap.phase === 'writing'
@@ -592,6 +596,8 @@ export function Talk({
   }
   const menu = 'flex min-h-11 w-full items-center text-left text-[18px] italic text-marble-200 hover:text-marble-50 disabled:text-marble-400'
 
+  if (readOnly && !talker && !paused && !streaming) return null
+
   return (
     <>
       {slot && draftView ? createPortal(draftView, slot) : null}
@@ -629,19 +635,19 @@ export function Talk({
                   {on ? 'Stop reading aloud' : 'Read aloud'}
                 </button>
               ) : null}
-              <button type="button" disabled={!floors.length} onClick={pick(() => setList(true))} className={menu}>
+              <button type="button" disabled={!floors.length || readOnly} onClick={pick(() => setList(true))} className={menu}>
                 Questions so far
               </button>
               <button
                 type="button"
                 aria-label="Back to the previous question"
-                disabled={floors.length < 2}
+                disabled={floors.length < 2 || readOnly}
                 onClick={pick(() => steer(`Let's go back to the previous question: "${floors[floors.length - 2]}"`))}
                 className={menu}
               >
                 Back to the previous question
               </button>
-              <button type="button" aria-label="Next question" disabled={!floors.length} onClick={pick(() => steer("Let's move on to the next question."))} className={menu}>
+              <button type="button" aria-label="Next question" disabled={!floors.length || readOnly} onClick={pick(() => steer("Let's move on to the next question."))} className={menu}>
                 Next question
               </button>
             </div>
@@ -660,7 +666,7 @@ export function Talk({
             <button
               type="button"
               aria-expanded={list}
-              disabled={!floors.length || !active}
+              disabled={!floors.length || !active || readOnly}
               onClick={() => setList((v) => !v)}
               data-testid="voice-where"
               className="-my-2.5 flex min-h-11 w-full flex-wrap items-baseline gap-x-2 py-2.5 text-left disabled:cursor-default"
@@ -705,7 +711,7 @@ export function Talk({
           {/* At most two quiet words under the buttons; the rest is under More. */}
           <div className="flex items-center justify-between">
             <span className="flex">
-              {!hasDraft && !editing && !cap.recording && hasMic && (
+              {!readOnly && !hasDraft && !editing && !cap.recording && hasMic && (
                 <button type="button" onClick={typeInstead} data-testid="type-instead" className={small}>
                   Type instead
                 </button>

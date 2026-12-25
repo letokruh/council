@@ -1,0 +1,18 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- What's new 1.5.0, the answer first (flywheel docs/standards/whats-new.md): CSS only,
+     nothing fetched. 5 s loop: your question, then the answer, then the adviser's reason. -->
+<style>
+  html,body{margin:0;height:100%;background:#100e0b;overflow:hidden}
+  body{display:flex;flex-direction:column;justify-content:center;gap:10px;padding:0 20px;box-sizing:border-box;font:400 18px/25px "EB Garamond","Iowan Old Style",Georgia,serif;color:#d8d1c2}
+  .q{align-self:flex-end;border:1px solid #d8d1c2;padding:4px 10px}
+  .who{font-variant-caps:all-small-caps;letter-spacing:.08em;color:#f8f5ee}
+  .a{color:#f8f5ee;animation:a 5s ease-in-out infinite}
+  .w{animation:w 5s ease-in-out infinite}
+  @keyframes a{0%,18%{opacity:0}28%,100%{opacity:1}}
+  @keyframes w{0%,42%{opacity:0}52%,100%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<div class="q">Should I raise the price?</div>
+<div class="a"><span class="who">Drucker</span> Yes, for new customers first.</div>
+<div class="w">Nobody who already pays can leave over it.</div>
