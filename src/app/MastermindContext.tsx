@@ -68,6 +68,8 @@ export interface Conversation {
   failure: FailureReason | null
   ended: boolean
   tier: Tier | null
+  /** Messages the gateway will still take; unknown until the first answer is done. */
+  turnsLeft?: number
   /** When the discussion began (kept when it is continued). */
   startedAt: string
   /** A past discussion opened from the list: read-only until she continues it. */
@@ -204,7 +206,7 @@ export function MastermindProvider({ children }: { children: ReactNode }) {
         refused.current = last.current
         lockApproval()
       }
-      update((c) => ({ streaming: false, failure: reason, items: settleItems(c.items) }))
+      update((c) => ({ streaming: false, failure: reason, items: settleItems(c.items), ...(reason === 'turns' ? { turnsLeft: 0 } : {}) }))
     },
     [lockDoor, lockApproval, update],
   )
@@ -260,6 +262,9 @@ export function MastermindProvider({ children }: { children: ReactNode }) {
               })
               break
             }
+            case 'done':
+              if (ev.turns_left !== undefined) update({ turnsLeft: ev.turns_left })
+              break
             case 'error':
               throw new CouncilError(failureOf(ev.reason))
             default:
@@ -543,7 +548,7 @@ export function MastermindProvider({ children }: { children: ReactNode }) {
     if (!c?.past) return
     const gen = nextGeneration()
     const earlier = c.items.length
-    update({ past: false, earlier, sessionId: null, ended: false, failure: null, streaming: true })
+    update({ past: false, earlier, sessionId: null, turnsLeft: undefined, ended: false, failure: null, streaming: true })
     keyAction('convened', { personas: c.advisers.length, roster: c.roster, v: 4, resumed: true })
     void consume(
       startCouncil(

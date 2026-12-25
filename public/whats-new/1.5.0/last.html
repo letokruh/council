@@ -1,0 +1,18 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- What's new 1.5.0, the last message (flywheel docs/standards/whats-new.md): CSS only,
+     nothing fetched. 5 s loop: six marks go out one by one; at the last one the notice appears. -->
+<style>
+  html,body{margin:0;height:100%;background:#100e0b;overflow:hidden}
+  body{display:flex;flex-direction:column;justify-content:center;gap:16px;padding:0 20px;box-sizing:border-box;font:400 18px/25px "EB Garamond","Iowan Old Style",Georgia,serif;color:#f8f5ee}
+  .d{display:flex;gap:10px}
+  .d i{width:10px;height:10px;border-radius:50%;background:#e0b263}
+  .d i:not(:last-child){animation:o 5s steps(1) infinite}
+  .d i:nth-child(1){animation-delay:-1.2s!important}.d i:nth-child(2){animation-delay:-.9s!important}.d i:nth-child(3){animation-delay:-.6s!important}.d i:nth-child(4){animation-delay:-.3s!important}
+  .n{border-left:2px solid #cf9179;padding-left:12px;animation:n 5s ease-in-out infinite}
+  @keyframes o{0%,38%{opacity:1}39%,100%{opacity:.25}}
+  @keyframes n{0%,42%{opacity:0}52%,100%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}.d i:not(:last-child){opacity:.25}}
+</style>
+<div class="d"><i></i><i></i><i></i><i></i><i></i></div>
+<div class="n">You have one message left.</div>

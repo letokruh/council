@@ -200,7 +200,8 @@ async function streamV4(res, sessionId, events, tier) {
   }
   const costCents = tier === 'premium' ? 9 : 3
   recordUsage(MODEL_BY_TIER[tier] ?? MODEL_BY_TIER.free, costCents)
-  send({ type: 'done', usage: { cost_cents: costCents } })
+  const s = v4.get(sessionId)
+  send({ type: 'done', usage: { cost_cents: costCents }, ...(s ? { turns_left: Math.max(0, s.max - s.turns) } : {}) })
   res.end()
 }
 
@@ -556,7 +557,8 @@ createServer(async (req, res) => {
       lastResume = body.resume
     }
     const id = `stub-${Date.now()}`
-    const session = { id, advisers: body.advisers.slice(0, 4), turns: 0 }
+    // The gateway's MAX_TURNS: 20 signed in, 6 anonymous.
+    const session = { id, advisers: body.advisers.slice(0, 4), turns: 0, max: signedIn ? 20 : 6 }
     v4.set(id, session)
     const [a, b] = [session.advisers[0], session.advisers[1] ?? session.advisers[0]]
     session.turns = 1
@@ -576,6 +578,9 @@ createServer(async (req, res) => {
   if (['/v1/council/turn', '/v1/council/control', '/v1/council/capture', '/v1/council/commit'].includes(req.url)) {
     const session = v4.get(body.session_id)
     if (!session) return fail(res, 404, 'no_session')
+    // Over the allowance → 429; a wrap-up has one turn of its own, a pause costs none.
+    const free = body.command === 'pause' ? Infinity : body.command === 'wrap_up' ? 1 : 0
+    if (/turn$|control$/.test(req.url) && session.turns >= session.max + free) return fail(res, 429, 'turns')
     if (req.url === '/v1/council/turn') {
       if (!String(body.message ?? '').trim()) return fail(res, 400, 'bad_request')
       return streamV4(res, session.id, body.voice === true ? voiceEvents(session) : turnEvents(session), tier)

@@ -82,7 +82,8 @@ export type MastermindEvent =
   | { type: 'contribution'; speaker: string; text: string; confidence?: number; grounding?: unknown }
   | { type: 'floor'; question: string }
   | ({ type: 'proposal' } & Omit<JournalEntry, 'status' | 'created_at' | 'session_id'>)
-  | { type: 'done'; usage?: { cost_cents?: number } }
+  /** `turns_left`: messages she can still send; the wrap-up has a turn of its own. */
+  | { type: 'done'; usage?: { cost_cents?: number }; turns_left?: number }
   | { type: 'error'; reason: string }
   // Voice turns (council-v4.3.md "Voice turn"): the adviser first, then their words as they come.
   | { type: 'speaker'; speaker: string }

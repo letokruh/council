@@ -1,6 +1,6 @@
 # Council: session summary
 
-One page, rewritten at every hand-back (AGENTS.md, "Working with the orchestrator"). Last rewrite: 2026-11-21.
+One page, rewritten at every hand-back (AGENTS.md, "Working with the orchestrator"). Last rewrite: 2026-11-21; package 4 added 2026-12-25.
 
 ## What the product is now
 Mastermind Council at https://council.dravec.org, in private beta behind a password.
@@ -21,10 +21,11 @@ Mastermind Council at https://council.dravec.org, in private beta behind a passw
 - 2026-11-01: directory policy confirmed, nothing submitted; the legacy password MCP path goes with the beta password.
 - 2026-10-28: a signature move is built only after his pick (`docs/SIGNATURE.md`).
 
-## Last three packages
+## Last packages
 1. **17–18 Nov, Night edition.** Merged as #38.
 2. **20 Nov, voice: the thread, the candle, and no waiting for silence.** Merged as #40.
 3. **21 Nov, the floor** (orchestrator package from Pavol's picks and his session's bugs). One bar replaces the reply box and the voice bar; painted buttons; reading along with dots; answering one adviser; fixes: one speaker per turn picked by the gateway (#217 in flywheel), read text equals shown text in one voice per message, no audio unlock in the mic's tap on Android plus one automatic reopen after a mute, `stt_ms` measured and the writing-down status counted. Ended: PR open, not merged. Shots in `docs/review/2026-11-21-floor/`.
+4. **25 Dec, answer first.** A journey review on iPhone sizes found the advice less useful than one plain answer. The gateway (flywheel #399) now answers first, knows the date and counts messages; the app says when one is left and leaves only Wrap up at none. Blind usefulness: 6.0 before, 6.7 after, 7.8 for the plain answer. What's new is 1.5.0.
 
 ## Open threads
 - Not verified on a phone: the swipe against iOS Safari's and Android's back gestures (it starts 28 px from the left edge and needs sideways movement), the Android mute cause (a suspicion from the code and the log), whether Android plays the first adviser line without the tap's unlock.

@@ -1,28 +1,20 @@
 {
-  "version": "1.4.0",
-  "date": "2026-11-21",
+  "version": "1.5.0",
+  "date": "2026-12-25",
   "items": [
     {
-      "id": "floor",
-      "text": "One bar to speak from: the candle, what is happening, and your words to correct.",
-      "alt": "A small candle flickers beside a moving line; above it a dashed note fills with words, and a painted Send button sits at the bottom",
-      "media": "/whats-new/1.4.0/floor.html",
+      "id": "answer",
+      "text": "The advisers answer your question first, then test the answer.",
+      "alt": "A question about raising the price appears; Drucker answers yes, for new customers first, and a line below gives the reason",
+      "media": "/whats-new/1.5.0/answer.html",
       "width": 390,
       "height": 150
     },
     {
-      "id": "reading",
-      "text": "Read aloud marks the sentence being read, and dots show how many are left.",
-      "alt": "Three sentences; a soft underline moves from the first to the second to the third while three dots light in turn",
-      "media": "/whats-new/1.4.0/reading.html",
-      "width": 390,
-      "height": 150
-    },
-    {
-      "id": "reply",
-      "text": "Swipe an adviser's message to the right, or tap Reply, to answer that adviser.",
-      "alt": "A message slides a little to the right and springs back; a line reading Answering Socrates appears below it",
-      "media": "/whats-new/1.4.0/reply.html",
+      "id": "last",
+      "text": "You are told when one message is left, so you can ask what matters most.",
+      "alt": "Five small lights; four dim one after another, and a line appears saying one message is left",
+      "media": "/whats-new/1.5.0/last.html",
       "width": 390,
       "height": 150
     }
