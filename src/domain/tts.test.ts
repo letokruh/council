@@ -131,6 +131,22 @@ describe('speak through the gateway', () => {
     setBearer(null)
   })
 
+  it('a line with a speaker carries the anon cookie and the bearer, so the adviser voice plays', async () => {
+    const { setBearer } = await import('./key')
+    localStorage.removeItem('council:key')
+    setBearer('jwt')
+    vi.stubGlobal('fetch', vi.fn(audioResponse))
+    setSession('s-1')
+    speak('hello', { pitch: 1, rate: 1 }, undefined, 'drucker')
+    await flush()
+    const init = (fetch as ReturnType<typeof vi.fn>).mock.calls[0][1]
+    expect(init.credentials).toBe('include')
+    expect(init.headers.authorization).toBe('Bearer jwt')
+    expect(JSON.parse(init.body).speaker).toBe('drucker')
+    setBearer(null)
+    setSession(null)
+  })
+
   it('hands the line to the browser engine when the gateway cannot speak', async () => {
     vi.stubGlobal('fetch', vi.fn(() => Promise.resolve({ ok: false, headers: { get: () => 'application/json' } })))
     const spoken = vi.fn()
