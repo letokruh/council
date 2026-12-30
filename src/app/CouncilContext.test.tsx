@@ -19,6 +19,10 @@ function Probe() {
   return (
     <>
       <span data-testid="gate">{c.gate}</span>
+      <span data-testid="key-error">{c.keyError ?? ''}</span>
+      <button type="button" onClick={() => c.submitKey('typed-at-the-door')}>
+        enter
+      </button>
       <button type="button" onClick={() => c.convene({ idea: 'Hire a first engineer?' })}>
         go
       </button>
@@ -41,14 +45,18 @@ const signIn = () => Object.assign(auth, { user: { id: 'u1', email: 'eyal@test.d
 
 /** The gateway's door, as `GET /v1/council/access` answers it. */
 const door = { status: 204, reason: '' }
+/** `GET /v1/council/key`, the password check: 204 right, 401 wrong. */
+const keyCheck = { status: 204 }
 const probes = vi.fn()
 vi.stubGlobal('fetch', async (url: string) => {
   probes(url)
+  if (url.endsWith('/v1/council/key')) return new Response(null, { status: keyCheck.status })
   return door.status === 204 ? new Response(null, { status: 204 }) : new Response(JSON.stringify({ reason: door.reason }), { status: door.status })
 })
 
 beforeEach(() => {
   Object.assign(door, { status: 204, reason: '' })
+  keyCheck.status = 204
   probes.mockReset()
   localStorage.clear()
   Object.assign(auth, { user: null, token: null, loading: false })
@@ -130,6 +138,35 @@ describe('CouncilProvider gate', () => {
     expect(council.openSession).toHaveBeenCalledTimes(1)
     Object.assign(door, { status: 204, reason: '' })
     await act(async () => fireEvent.click(screen.getByText('again')))
+    expect(gate()).toBe('ready')
+    expect(council.openSession).toHaveBeenCalledTimes(2)
+    expect(council.openSession.mock.calls[1]![0]).toMatchObject({ idea: 'Hire a first engineer?' })
+  })
+
+  // FOUNDER-CASES row 5: a wrong password at the door is a 401 from the key check; the door stays
+  // shut with an error and the idea that was refused is still there to run once the right one lands.
+  it('a wrong password at the door (401) keeps it open with an error and keeps the idea for the right one', async () => {
+    localStorage.setItem('council:key', 'rotated')
+    council.openSession.mockImplementationOnce(async function* () {
+      throw new CouncilError('password')
+    })
+    council.openSession.mockImplementationOnce(async function* () {
+      yield { type: 'done' }
+    })
+    render(app())
+    await act(async () => fireEvent.click(screen.getByText('go')))
+    expect(gate()).toBe('ask')
+
+    keyCheck.status = 401
+    await act(async () => fireEvent.click(screen.getByText('enter')))
+    expect(probes).toHaveBeenCalledWith(expect.stringMatching(/\/v1\/council\/key$/))
+    expect(gate()).toBe('ask')
+    expect(screen.getByTestId('key-error')).toHaveTextContent('password')
+    expect(council.openSession).toHaveBeenCalledTimes(1)
+    expect(localStorage.getItem('council:key')).toBe('rotated')
+
+    keyCheck.status = 204
+    await act(async () => fireEvent.click(screen.getByText('enter')))
     expect(gate()).toBe('ready')
     expect(council.openSession).toHaveBeenCalledTimes(2)
     expect(council.openSession.mock.calls[1]![0]).toMatchObject({ idea: 'Hire a first engineer?' })
